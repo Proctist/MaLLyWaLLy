@@ -1,0 +1,284 @@
+{
+  "about": "Filename and content indicators. These name a malware kind from a pattern. They are heuristics, not a full antivirus database.",
+  "filename": [
+    {
+      "id": "double-extension",
+      "kind": "trojan",
+      "family": "Double-extension",
+      "severity": "high",
+      "regex": "(?i).+\\.(pdf|doc|docx|docm|xls|xlsx|xlsm|ppt|pptx|pptm|txt|rtf|jpg|jpeg|png|gif|bmp|mp3|mp4|avi|mkv|wav|zip|rar)\\.(exe|scr|pif|com|bat|cmd|vbs|vbe|js|jse|wsf|wsh|ps1|hta|msi|dll|cpl|lnk|jar)$",
+      "description": "A document or media name hides a program extension."
+    },
+    {
+      "id": "rtl-override",
+      "kind": "trojan",
+      "family": "RTL-override",
+      "severity": "high",
+      "regex": "\u202e",
+      "description": "The file name contains a right-to-left override character, which can hide the real extension."
+    },
+    {
+      "id": "payment-lure",
+      "kind": "trojan",
+      "family": "Payment-lure",
+      "severity": "high",
+      "regex": "(?i).*(invoice|payment|receipt|statement|dhl|fedex|ups|paypal|swift|resume).*\\.(exe|scr|hta|js|vbs|bat|cmd|lnk)$",
+      "description": "The name looks like a bill, resume, or delivery notice, and the file is a program or script."
+    }
+  ],
+  "names": [
+    {
+      "id": "autorun-inf",
+      "kind": "worm",
+      "family": "USB-autorun",
+      "severity": "high",
+      "names": ["autorun.inf"],
+      "description": "autorun.inf is a marker used by malware that tries to spread over removable drives."
+    }
+  ],
+  "extensions": [
+    {
+      "id": "scf-file",
+      "kind": "infostealer",
+      "family": "SCF-lure",
+      "severity": "medium",
+      "extensions": [".scf"],
+      "description": "A Shell Command File on removable media is an uncommon lure."
+    },
+    {
+      "id": "script-lure",
+      "kind": "dropper",
+      "family": "Script-lure",
+      "severity": "medium",
+      "extensions": [".hta", ".jse", ".vbe", ".wsf", ".wsh", ".pif", ".scr", ".cpl"],
+      "description": "This Windows script or screensaver extension is uncommon on a removable drive."
+    }
+  ],
+  "content": [
+    {
+      "id": "shadow-deletion",
+      "kind": "ransomware",
+      "family": "Ransomware-behavior",
+      "severity": "critical",
+      "regex": "(?i)vssadmin(?:\\.exe)?[\\s\\S]{0,80}delete[\\s\\S]{0,40}shadows",
+      "extensions": [".ps1", ".bat", ".cmd", ".vbs", ".js", ".jse", ".wsf", ".hta", ".txt"],
+      "description": "The file contains commands that delete volume shadow copies, which is common ransomware behavior."
+    },
+    {
+      "id": "recovery-disable",
+      "kind": "ransomware",
+      "family": "Ransomware-behavior",
+      "severity": "high",
+      "regex": "(?i)bcdedit(?:\\.exe)?[\\s\\S]{0,60}recoveryenabled[\\s\\S]{0,20}no",
+      "extensions": [".ps1", ".bat", ".cmd", ".vbs", ".js", ".jse", ".wsf", ".hta", ".txt"],
+      "description": "The file contains commands that turn off boot recovery, which is common ransomware behavior."
+    },
+    {
+      "id": "backup-catalog-deletion",
+      "kind": "ransomware",
+      "family": "Ransomware-behavior",
+      "severity": "critical",
+      "regex": "(?i)wbadmin(?:\\.exe)?[^\\n\\r]{0,40}delete[^\\n\\r]{0,20}catalog",
+      "extensions": [".ps1", ".bat", ".cmd", ".vbs", ".js", ".jse", ".wsf", ".hta", ".txt"],
+      "description": "The file contains commands that delete the Windows backup catalog, which is common ransomware behavior."
+    },
+    {
+      "id": "encoded-powershell",
+      "kind": "dropper",
+      "family": "Encoded-PowerShell",
+      "severity": "high",
+      "regex": "(?i)powershell(?:\\.exe)?[^\\n\\r]{0,40}(?:-enc|-encodedcommand)\\b",
+      "extensions": [".ps1", ".bat", ".cmd", ".vbs", ".js", ".jse", ".wsf", ".hta", ".txt", ".lnk", ".url"],
+      "description": "The file launches PowerShell with an encoded command."
+    },
+    {
+      "id": "run-key-persistence",
+      "kind": "trojan",
+      "family": "Registry-run-key",
+      "severity": "high",
+      "regex": "(?i)Software\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Run(?:Once)?",
+      "extensions": [".ps1", ".bat", ".cmd", ".vbs", ".js", ".jse", ".wsf", ".hta", ".txt", ".reg", ".inf"],
+      "description": "The file references a Windows Run key, a common persistence location."
+    },
+    {
+      "id": "certutil-abuse",
+      "kind": "dropper",
+      "family": "Certutil-abuse",
+      "severity": "high",
+      "regex": "(?i)certutil(?:\\.exe)?[^\\n\\r]{0,40}(?:-decode|-urlcache|-decodehex)",
+      "extensions": [".ps1", ".bat", ".cmd", ".vbs", ".js", ".jse", ".wsf", ".hta", ".txt"],
+      "description": "The file uses certutil in a way that is common for hiding or fetching a program."
+    },
+    {
+      "id": "bitsadmin-transfer",
+      "kind": "dropper",
+      "family": "Bitsadmin-transfer",
+      "severity": "high",
+      "regex": "(?i)bitsadmin(?:\\.exe)?[^\\n\\r]{0,30}/transfer",
+      "extensions": [".ps1", ".bat", ".cmd", ".vbs", ".js", ".jse", ".wsf", ".hta", ".txt"],
+      "description": "The file starts a Background Intelligent Transfer Service download."
+    },
+    {
+      "id": "webclient-download",
+      "kind": "dropper",
+      "family": "Web-download",
+      "severity": "high",
+      "regex": "(?i)Net\\.WebClient|DownloadString|DownloadFile|Invoke-WebRequest|Invoke-RestMethod",
+      "extensions": [".ps1", ".bat", ".cmd", ".vbs", ".js", ".jse", ".wsf", ".hta", ".txt"],
+      "description": "The file contains commands that download data from the network."
+    },
+    {
+      "id": "invoke-expression",
+      "kind": "dropper",
+      "family": "Invoke-Expression",
+      "severity": "high",
+      "regex": "(?i)\\b(?:iex|invoke-expression)\\s*\\(",
+      "extensions": [".ps1", ".bat", ".cmd", ".txt"],
+      "description": "The file runs a PowerShell expression from text, which droppers often do."
+    },
+    {
+      "id": "mshta-remote",
+      "kind": "dropper",
+      "family": "Mshta-remote",
+      "severity": "high",
+      "regex": "(?i)mshta(?:\\.exe)?[^\\n\\r]{0,30}https?://",
+      "extensions": [".ps1", ".bat", ".cmd", ".vbs", ".js", ".hta", ".txt", ".lnk", ".url"],
+      "description": "The file launches mshta against a web address."
+    },
+    {
+      "id": "regsvr32-scriptlet",
+      "kind": "dropper",
+      "family": "Regsvr32-scriptlet",
+      "severity": "high",
+      "regex": "(?i)regsvr32(?:\\.exe)?[^\\n\\r]{0,50}scrobj",
+      "extensions": [".ps1", ".bat", ".cmd", ".vbs", ".js", ".hta", ".txt"],
+      "description": "The file uses regsvr32 with scrobj, a common way to run a scriptlet."
+    },
+    {
+      "id": "defender-tamper",
+      "kind": "ransomware",
+      "family": "Defender-tamper",
+      "severity": "critical",
+      "regex": "(?i)Add-MpPreference[^\\n\\r]{0,40}-Exclusion|DisableRealtimeMonitoring\\s+\\$true",
+      "extensions": [".ps1", ".bat", ".cmd", ".txt"],
+      "description": "The file tries to turn off or exclude paths from Microsoft Defender."
+    },
+    {
+      "id": "event-log-clear",
+      "kind": "trojan",
+      "family": "Log-clearing",
+      "severity": "high",
+      "regex": "(?i)wevtutil(?:\\.exe)?[^\\n\\r]{0,20}\\bcl\\b",
+      "extensions": [".ps1", ".bat", ".cmd", ".vbs", ".txt"],
+      "description": "The file clears Windows event logs."
+    },
+    {
+      "id": "usn-journal-delete",
+      "kind": "ransomware",
+      "family": "Ransomware-behavior",
+      "severity": "high",
+      "regex": "(?i)fsutil(?:\\.exe)?[^\\n\\r]{0,20}usn[^\\n\\r]{0,20}deletejournal",
+      "extensions": [".ps1", ".bat", ".cmd", ".txt"],
+      "description": "The file deletes the NTFS change journal, which ransomware often does."
+    },
+    {
+      "id": "scheduled-task",
+      "kind": "trojan",
+      "family": "Scheduled-task",
+      "severity": "high",
+      "regex": "(?i)schtasks(?:\\.exe)?[^\\n\\r]{0,30}/create",
+      "extensions": [".ps1", ".bat", ".cmd", ".vbs", ".txt"],
+      "description": "The file creates a scheduled task, a common way to stay on a computer."
+    },
+    {
+      "id": "startup-folder",
+      "kind": "trojan",
+      "family": "Startup-folder",
+      "severity": "high",
+      "regex": "(?i)Start Menu\\\\Programs\\\\Startup",
+      "extensions": [".ps1", ".bat", ".cmd", ".vbs", ".txt", ".inf"],
+      "description": "The file points at the Windows Startup folder so a program runs at logon."
+    },
+    {
+      "id": "hidden-attrib",
+      "kind": "suspicious",
+      "family": "Hidden-file",
+      "severity": "medium",
+      "regex": "(?i)\\battrib(?:\\.exe)?[^\\n\\r]{0,30}\\+[hs].{0,10}\\+[hs]",
+      "extensions": [".ps1", ".bat", ".cmd", ".vbs", ".txt"],
+      "description": "The file marks something hidden and system, which is used to conceal programs on a drive."
+    },
+    {
+      "id": "wmic-create",
+      "kind": "dropper",
+      "family": "Wmic-create",
+      "severity": "high",
+      "regex": "(?i)wmic(?:\\.exe)?[^\\n\\r]{0,40}process[^\\n\\r]{0,20}call[^\\n\\r]{0,20}create",
+      "extensions": [".ps1", ".bat", ".cmd", ".vbs", ".txt"],
+      "description": "The file uses WMIC to start another program."
+    },
+    {
+      "id": "firewall-disable",
+      "kind": "trojan",
+      "family": "Firewall-tamper",
+      "severity": "high",
+      "regex": "(?i)netsh(?:\\.exe)?[^\\n\\r]{0,40}advfirewall[^\\n\\r]{0,40}\\boff\\b",
+      "extensions": [".ps1", ".bat", ".cmd", ".txt"],
+      "description": "The file turns the Windows firewall off."
+    },
+    {
+      "id": "cipher-wipe",
+      "kind": "ransomware",
+      "family": "Ransomware-behavior",
+      "severity": "high",
+      "regex": "(?i)\\bcipher(?:\\.exe)?[^\\n\\r]{0,15}/w\\b",
+      "extensions": [".ps1", ".bat", ".cmd", ".txt"],
+      "description": "The file wipes free disk space, which ransomware uses after encryption."
+    },
+    {
+      "id": "powershell-hidden",
+      "kind": "dropper",
+      "family": "Hidden-PowerShell",
+      "severity": "high",
+      "regex": "(?i)powershell(?:\\.exe)?[^\\n\\r]{0,60}-w(?:indowstyle)?[^\\n\\r]{0,20}hidden",
+      "extensions": [".ps1", ".bat", ".cmd", ".vbs", ".js", ".hta", ".txt", ".lnk", ".url"],
+      "description": "The file starts PowerShell in a hidden window."
+    },
+    {
+      "id": "ftp-script",
+      "kind": "dropper",
+      "family": "Ftp-script",
+      "severity": "medium",
+      "regex": "(?i)\\bftp(?:\\.exe)?[^\\n\\r]{0,15}-s:",
+      "extensions": [".ps1", ".bat", ".cmd", ".txt"],
+      "description": "The file runs ftp from a script file, an old way to fetch a program."
+    },
+    {
+      "id": "rundll32-url",
+      "kind": "dropper",
+      "family": "Rundll32-url",
+      "severity": "high",
+      "regex": "(?i)rundll32(?:\\.exe)?[^\\n\\r]{0,80}https?://",
+      "extensions": [".ps1", ".bat", ".cmd", ".vbs", ".js", ".hta", ".txt", ".lnk"],
+      "description": "The file passes a web address to rundll32."
+    },
+    {
+      "id": "amsi-tamper",
+      "kind": "dropper",
+      "family": "AMSI-tamper",
+      "severity": "critical",
+      "regex": "(?i)amsiInitFailed|AmsiUtils",
+      "extensions": [".ps1", ".bat", ".cmd", ".txt"],
+      "description": "The file tampers with the Windows antimalware scan interface."
+    },
+    {
+      "id": "office-autoopen",
+      "kind": "dropper",
+      "family": "Office-macro",
+      "severity": "medium",
+      "regex": "(?i)\\b(?:Auto_Open|AutoOpen|Document_Open|Workbook_Open)\\b",
+      "extensions": [".vbs", ".txt", ".js", ".hta", ".xml"],
+      "description": "The file defines an Office auto-open routine, which macro malware uses."
+    }
+  ]
+}

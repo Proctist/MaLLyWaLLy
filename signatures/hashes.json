@@ -1,0 +1,14 @@
+{
+  "about": "SHA-256 and MD5 signatures. Add more JSON files under signatures/custom/, or run import-hashes.",
+  "hashes": [
+    {
+      "sha256": "275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f",
+      "md5": "44d88612fea8a8f36de82e1278abb02f",
+      "name": "EICAR-Test-File",
+      "family": "EICAR",
+      "kind": "test",
+      "severity": "info",
+      "description": "Standard antivirus test file used to check that detection is working. It is a test string, not malware."
+    }
+  ]
+}
